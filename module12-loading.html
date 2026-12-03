@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Module 12 - Loading states</title>
+<style>body{font-family:Arial,sans-serif;padding:24px} button{padding:10px 18px;font-size:16px} #status{font-weight:bold;margin:16px 0}</style>
+</head>
+<body>
+<h1>Module 12: Loading states</h1>
+<p><b>Run with Live Server.</b></p>
+<div id="status"></div>
+<button id="start" disabled>Start quiz</button>
+<div id="quizArea"></div>
+<script>
+const FILE = "quiz.json";   // change to "quiz-typo.json" to test the error message
+
+const statusEl = document.getElementById("status");
+const startBtn = document.getElementById("start");
+
+async function loadQuiz(url) {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return await res.json();
+  } catch (err) {
+    console.error("Quiz failed:", err.message);
+    return null;
+  }
+}
+
+async function main() {
+  statusEl.textContent = "Loading quiz...";
+  await new Promise(r => setTimeout(r, 2000));   // fake delay so you can see the state
+  const quiz = await loadQuiz(FILE);
+
+  if (!quiz) {
+    statusEl.textContent = "Could not load quiz. Check the file name.";
+    return;                                        // Start stays disabled
+  }
+
+  statusEl.textContent = "Ready! " + quiz.length + " questions.";
+  startBtn.disabled = false;
+}
+
+startBtn.addEventListener("click", () => {
+  document.getElementById("quizArea").textContent = "Quiz started (questions would show here).";
+});
+
+main();
+</script>
+</body>
+</html>

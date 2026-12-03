@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Module 10 - async/await</title>
+<style>body{font-family:Arial,sans-serif;padding:24px} pre{background:#14213d;color:#fbfbf8;padding:16px;border-radius:8px;white-space:pre-wrap}</style>
+</head>
+<body>
+<h1>Module 10: async and await</h1>
+<pre id="out"></pre>
+<script>
+const out = document.getElementById("out");
+function log(...args) {
+  console.log(...args);
+  out.textContent += args.map(a => typeof a === "string" ? a : JSON.stringify(a)).join(" ") + "\n";
+}
+
+const quiz = [
+  { question: "Which keyword declares a constant?", options: ["var", "let", "const"], answer: "const" },
+  { question: "Which method adds to an array?", options: ["push", "pop", "shift"], answer: "push" }
+];
+
+// Stand-in for fetch: returns a promise that resolves after 300 ms.
+function fakeFetch() {
+  return new Promise(resolve => setTimeout(() => resolve(quiz), 300));
+}
+
+async function loadQuiz() {
+  const data = await fakeFetch();
+  return data;
+}
+
+async function main() {
+  const data = await loadQuiz();
+  log("With await, got questions:", data.length);
+}
+
+log("Calling loadQuiz...");
+main();
+
+// Forgetting await: you get a Promise, not the data.
+function forgotAwait() {
+  const d = fakeFetch();
+  log("Without await, d is:", d);
+}
+forgotAwait();
+</script>
+</body>
+</html>

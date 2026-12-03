@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Module 08 - Quiz flow</title>
+<style>body{font-family:Arial,sans-serif;padding:24px} button{margin:4px;padding:8px 14px;font-size:15px} .ok{color:#276749;font-weight:bold} .no{color:#9b2c2c;font-weight:bold}</style>
+</head>
+<body>
+<h1>Module 08: Next, results, restart</h1>
+<h3 id="question"></h3>
+<div id="options"></div>
+<p id="feedback"></p>
+<button id="next">Next</button>
+<button id="restart">Restart</button>
+<p id="progress"></p>
+<script>
+const quiz = [
+  { question: "Which keyword declares a constant?", options: ["var", "let", "const"], answer: "const" },
+  { question: "Which method adds to an array?", options: ["push", "pop", "shift"], answer: "push" },
+  { question: "What does JSON.parse do?", options: ["Turns text into an object", "Turns an object into text", "Runs a function"], answer: "Turns text into an object" }
+];
+
+const state = { index: 0, score: 0, answered: false };
+
+function render() {
+  const qEl = document.getElementById("question");
+  const box = document.getElementById("options");
+  const feedback = document.getElementById("feedback");
+  box.innerHTML = "";
+  feedback.textContent = "";
+
+  if (state.index >= quiz.length) {
+    qEl.textContent = "Quiz finished!";
+    document.getElementById("progress").textContent = "Score: " + state.score + " / " + quiz.length;
+    return;
+  }
+
+  const q = quiz[state.index];
+  qEl.textContent = q.question;
+  q.options.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.textContent = opt;
+    btn.dataset.choice = opt;
+    btn.disabled = state.answered;
+    box.appendChild(btn);
+  });
+  document.getElementById("progress").textContent =
+    "Question " + (state.index + 1) + " of " + quiz.length + " | score " + state.score;
+}
+
+function answer(choice) {
+  if (state.answered || state.index >= quiz.length) return;
+  state.answered = true;
+  const correct = choice === quiz[state.index].answer;
+  if (correct) state.score++;
+  const fb = document.getElementById("feedback");
+  fb.textContent = correct ? "Correct!" : "Not quite. Answer: " + quiz[state.index].answer;
+  fb.className = correct ? "ok" : "no";
+  render();
+  document.getElementById("feedback").textContent = fb.textContent;
+  document.getElementById("feedback").className = fb.className;
+}
+
+function next() {
+  if (!state.answered) return;          // must answer first
+  state.index++;
+  state.answered = false;
+  render();
+}
+
+function restart() {
+  state.index = 0;
+  state.score = 0;
+  state.answered = false;
+  render();
+}
+
+document.getElementById("options").addEventListener("click", e => {
+  const btn = e.target.closest("button");
+  if (btn) answer(btn.dataset.choice);
+});
+document.getElementById("next").addEventListener("click", next);
+document.getElementById("restart").addEventListener("click", restart);
+
+render();
+</script>
+</body>
+</html>

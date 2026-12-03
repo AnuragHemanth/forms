@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Module 15 - Parse gviz</title>
+<style>body{font-family:Arial,sans-serif;padding:24px} pre{background:#14213d;color:#fbfbf8;padding:16px;border-radius:8px;white-space:pre-wrap}</style>
+</head>
+<body>
+<h1>Module 15: Strip the wrapper, map rows to objects</h1>
+<pre id="out"></pre>
+<script>
+const out = document.getElementById("out");
+function log(...args) {
+  console.log(...args);
+  out.textContent += args.map(a => typeof a === "string" ? a : JSON.stringify(a)).join(" ") + "\n";
+}
+
+// Sample reply in the gviz format (includes an empty row and a text number).
+const sample = 'google.visualization.Query.setResponse({"version":"0.6","table":{"cols":[{"label":"question"},{"label":"option1"},{"label":"option2"},{"label":"answer"}],"rows":[{"c":[{"v":"Which keyword declares a constant?"},{"v":"var"},{"v":"const"},{"v":"const"}]},{"c":[{"v":"Pick the bigger number"},{"v":"1"},{"v":"2"},{"v":"2"}]},{"c":null}]}});';
+
+function parseGviz(text) {
+  const json = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
+  const headers = json.table.cols.map(c => c.label);
+  return json.table.rows
+    .map(r => {
+      const cells = r.c || [];                    // a null row becomes []
+      const row = {};
+      headers.forEach((h, i) => {
+        const cell = cells[i];
+        row[h] = cell && cell.v != null ? cell.v : "";   // null cell becomes ""
+      });
+      return row;
+    })
+    .filter(row => row.question !== "");           // drop blank rows
+}
+
+function toQuestion(row) {
+  return {
+    question: row.question,
+    options: [row.option1, row.option2].filter(x => x !== ""),
+    answer: String(row.answer)                     // text or number -> text
+  };
+}
+
+const rows = parseGviz(sample);
+log("Rows after cleaning:", rows.length);
+log("Questions:", rows.map(toQuestion));
+</script>
+</body>
+</html>

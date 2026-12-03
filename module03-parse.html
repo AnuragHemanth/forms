@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Module 03 - Parsing</title>
+<style>body{font-family:Arial,sans-serif;padding:24px} pre{background:#14213d;color:#fbfbf8;padding:16px;border-radius:8px;white-space:pre-wrap}</style>
+</head>
+<body>
+<h1>Module 03: Parsing JSON safely</h1>
+<pre id="out"></pre>
+<script>
+const out = document.getElementById("out");
+function log(...args) {
+  console.log(...args);
+  out.textContent += args.map(a => typeof a === "string" ? a : JSON.stringify(a)).join(" ") + "\n";
+}
+
+try {
+  const good = JSON.parse('{"answer": "const"}');
+  log("Valid parse, answer:", good.answer);
+  JSON.parse('{"answer": }');
+} catch (err) {
+  log("Caught:", err.name, "-", err.message);
+}
+
+// Safe helper: return null instead of crashing.
+function parseOrNull(text) {
+  try {
+    return JSON.parse(text);
+  } catch (err) {
+    return null;
+  }
+}
+log("parseOrNull(broken):", parseOrNull("{bad}"));
+</script>
+</body>
+</html>

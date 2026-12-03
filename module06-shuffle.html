@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Module 06 - Shuffle</title>
+<style>body{font-family:Arial,sans-serif;padding:24px} button{padding:8px 14px;font-size:15px} pre{background:#14213d;color:#fbfbf8;padding:16px;border-radius:8px;white-space:pre-wrap}</style>
+</head>
+<body>
+<h1>Module 06: Fair shuffle and answers by value</h1>
+<button id="again">Shuffle again</button>
+<pre id="out"></pre>
+<script>
+const out = document.getElementById("out");
+function log(...args) {
+  console.log(...args);
+  out.textContent += args.map(a => typeof a === "string" ? a : JSON.stringify(a)).join(" ") + "\n";
+}
+
+const quiz = [
+  { question: "Which keyword declares a constant?", options: ["var", "let", "const"], answer: "const" },
+  { question: "Which method adds to an array?", options: ["push", "pop", "shift"], answer: "push" },
+  { question: "What does JSON.parse do?", options: ["Turns text into an object", "Turns an object into text", "Runs a function"], answer: "Turns text into an object" }
+];
+
+// Fisher-Yates: every order has the same chance.
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function run() {
+  out.textContent = "";
+  const picked = shuffle([...quiz]).slice(0, 2)
+    .map(q => ({ ...q, options: shuffle([...q.options]) }));
+
+  picked.forEach(q => {
+    log("Options:", q.options, "| answer still present:", q.options.includes(q.answer));
+  });
+}
+
+document.getElementById("again").addEventListener("click", run);
+run();
+</script>
+</body>
+</html>

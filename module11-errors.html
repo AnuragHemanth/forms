@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Module 11 - Error handling</title>
+<style>body{font-family:Arial,sans-serif;padding:24px} button{margin:4px;padding:8px 14px;font-size:15px} pre{background:#14213d;color:#fbfbf8;padding:16px;border-radius:8px;white-space:pre-wrap}</style>
+</head>
+<body>
+<h1>Module 11: Three failures, three checks</h1>
+<p><b>Run with Live Server.</b> Right-click this file in VS Code and choose "Open with Live Server".</p>
+<button data-url="quiz-typo.json">Wrong filename (404)</button>
+<button data-url="bad.json">Broken JSON</button>
+<button data-url="http://localhost:9999/quiz.json">Closed port (network)</button>
+<button data-url="quiz.json">Good file</button>
+<pre id="out"></pre>
+<script>
+const out = document.getElementById("out");
+function log(...args) {
+  console.log(...args);
+  out.textContent += args.map(a => typeof a === "string" ? a : JSON.stringify(a)).join(" ") + "\n";
+}
+
+async function loadQuiz(url) {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return await res.json();
+  } catch (err) {
+    log("Quiz failed (" + url + "):", err.message);
+    return null;
+  }
+}
+
+document.querySelectorAll("button[data-url]").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    const data = await loadQuiz(btn.dataset.url);
+    if (data) log("Loaded", data.length, "questions from", btn.dataset.url);
+  });
+});
+</script>
+</body>
+</html>

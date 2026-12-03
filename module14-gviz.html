@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Module 14 - Google Sheets gviz</title>
+<style>body{font-family:Arial,sans-serif;padding:24px} input{width:420px;padding:8px;font-size:15px} button{padding:8px 14px;font-size:15px} pre{background:#14213d;color:#fbfbf8;padding:16px;border-radius:8px;white-space:pre-wrap}</style>
+</head>
+<body>
+<h1>Module 14: A Google Sheet as a data source</h1>
+<p>Share your sheet as "Anyone with the link" (viewer). Paste its SHEET_ID below (the part between /d/ and /edit).</p>
+<input id="sheetId" placeholder="SHEET_ID">
+<button id="go">Fetch sheet</button>
+<pre id="out"></pre>
+<script>
+const out = document.getElementById("out");
+function log(...args) {
+  console.log(...args);
+  out.textContent += args.map(a => typeof a === "string" ? a : JSON.stringify(a)).join(" ") + "\n";
+}
+
+document.getElementById("go").addEventListener("click", async () => {
+  const id = document.getElementById("sheetId").value.trim();
+  if (!id) { log("Paste a SHEET_ID first."); return; }
+
+  const url = "https://docs.google.com/spreadsheets/d/" + id + "/gviz/tq?tqx=out:json";
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const text = await res.text();
+    log("First 80 characters:");
+    log(text.slice(0, 80));
+    log("Starts with the wrapper:", text.startsWith("google.visualization"));
+  } catch (err) {
+    log("Failed:", err.message, "- check that the sheet is shared as link viewer.");
+  }
+});
+</script>
+</body>
+</html>

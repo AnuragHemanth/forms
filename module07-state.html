@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Module 07 - State and scoring</title>
+<style>body{font-family:Arial,sans-serif;padding:24px} button{margin:4px;padding:8px 14px;font-size:15px} pre{background:#14213d;color:#fbfbf8;padding:16px;border-radius:8px;white-space:pre-wrap}</style>
+</head>
+<body>
+<h1>Module 07: State object and scoring guard</h1>
+<h3 id="question"></h3>
+<div id="options"></div>
+<pre id="out"></pre>
+<script>
+const out = document.getElementById("out");
+function log(...args) {
+  console.log(...args);
+  out.textContent += args.map(a => typeof a === "string" ? a : JSON.stringify(a)).join(" ") + "\n";
+}
+
+const quiz = [
+  { question: "Which keyword declares a constant?", options: ["var", "let", "const"], answer: "const" },
+  { question: "Which method adds to an array?", options: ["push", "pop", "shift"], answer: "push" }
+];
+
+const state = { index: 0, score: 0, answered: false };
+
+function render() {
+  const q = quiz[state.index];
+  document.getElementById("question").textContent = q.question;
+  const box = document.getElementById("options");
+  box.innerHTML = "";
+  q.options.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.textContent = opt;
+    btn.dataset.choice = opt;
+    box.appendChild(btn);
+  });
+}
+
+function answer(choice) {
+  if (state.answered) return;          // guard: no double scoring
+  state.answered = true;
+  if (choice === quiz[state.index].answer) state.score++;
+  log("Answered:", choice, "| score:", state.score);
+}
+
+document.getElementById("options").addEventListener("click", e => {
+  const btn = e.target.closest("button");
+  if (btn) answer(btn.dataset.choice);
+});
+
+render();
+log("Click an answer twice. The score should go to 1, not 2.");
+</script>
+</body>
+</html>

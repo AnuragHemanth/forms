@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Module 02 - Nested data</title>
+<style>body{font-family:Arial,sans-serif;padding:24px} pre{background:#14213d;color:#fbfbf8;padding:16px;border-radius:8px;white-space:pre-wrap}</style>
+</head>
+<body>
+<h1>Module 02: Reading nested data</h1>
+<pre id="out"></pre>
+<script>
+const out = document.getElementById("out");
+function log(...args) {
+  console.log(...args);
+  out.textContent += args.map(a => typeof a === "string" ? a : JSON.stringify(a)).join(" ") + "\n";
+}
+
+const quiz = [
+  { question: "Which keyword declares a constant?", options: ["var", "let", "const"], answer: "const" },
+  { question: "Which method adds to an array?", options: ["push", "pop", "shift"], answer: "push" },
+  { question: "What does JSON.parse do?", options: ["Turns text into an object", "Turns an object into text", "Runs a function"], answer: "Turns text into an object" }
+];
+
+log("quiz[1].options[2]:", quiz[1].options[2]);   // "shift"
+log("quiz[0].answer:", quiz[0].answer);           // "const"
+log("quiz[5]:", quiz[5]);                          // undefined
+
+try {
+  log(quiz[5].question);
+} catch (err) {
+  log("Error:", err.message);
+}
+</script>
+</body>
+</html>

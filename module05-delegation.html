@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Module 05 - Event delegation</title>
+<style>body{font-family:Arial,sans-serif;padding:24px} h3{margin-bottom:4px} button{margin:4px;padding:8px 14px;font-size:15px} pre{background:#14213d;color:#fbfbf8;padding:16px;border-radius:8px;white-space:pre-wrap}</style>
+</head>
+<body>
+<h1>Module 05: One listener for many buttons</h1>
+<div id="quiz"></div>
+<pre id="out"></pre>
+<script>
+const out = document.getElementById("out");
+function log(...args) {
+  console.log(...args);
+  out.textContent += args.map(a => typeof a === "string" ? a : JSON.stringify(a)).join(" ") + "\n";
+}
+
+const quiz = [
+  { question: "Which keyword declares a constant?", options: ["var", "let", "const"], answer: "const" },
+  { question: "Which method adds to an array?", options: ["push", "pop", "shift"], answer: "push" }
+];
+
+const quizDiv = document.getElementById("quiz");
+
+// Render: each option button stores its value in data-choice.
+quiz.forEach(q => {
+  const h = document.createElement("h3");
+  h.textContent = q.question;
+  quizDiv.appendChild(h);
+  q.options.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.textContent = opt;
+    btn.dataset.choice = opt;
+    quizDiv.appendChild(btn);
+  });
+});
+
+// ONE listener on the container handles every button.
+quizDiv.addEventListener("click", e => {
+  const btn = e.target.closest("button");
+  if (!btn) return;                       // clicked the background
+  log("You chose:", btn.dataset.choice);
+});
+</script>
+</body>
+</html>
